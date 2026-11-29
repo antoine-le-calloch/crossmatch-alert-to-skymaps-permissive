@@ -137,7 +137,7 @@ class Skymap:
     def instrument(self):
         """Extract the instrument name from the alias"""
         prefix = self.alias.split("#")[0].upper()
-        return "LVK" if prefix == "LVC" else prefix
+        return "LVK" if prefix in ("LVC", "IGWN") else prefix
 
     @property
     def id(self):
