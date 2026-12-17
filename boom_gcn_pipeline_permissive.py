@@ -29,6 +29,7 @@ SLEEP_TIME = 20 # seconds between each loop
 HEARTBEAT_INTERVAL = 120 # seconds between each heartbeat log
 MAX_GW_AREA_90 = 5000 # sq. deg., larger GW skymaps are ignored
 NS_PROBABILITY_THRESHOLD = 0.1 # minimum P(BNS) + P(NSBH) of a GW event
+MAX_GW_RISE_DAYS = 1 # a kilonova can still be too faint to be detected this long after the merger
 
 
 def get_all_photometry(alert):
@@ -100,7 +101,8 @@ def crossmatch_and_publish(alert, filtered_photometry, candidate_skymaps, publis
     matching_skymaps = {}
     notes = []
     for dateobs, skymap in candidate_skymaps.items():
-        if skymap.jd > first_detection_jd or (last_non_detection_jd is not None and skymap.jd < last_non_detection_jd):
+        max_rise_days = MAX_GW_RISE_DAYS if skymap.type == "GW" else 0
+        if skymap.jd > first_detection_jd or (last_non_detection_jd is not None and skymap.jd < last_non_detection_jd - max_rise_days):
             continue # Skymap is not between the last non-detection (if any) and the first detection
 
         if obj_id in published_matches and (dateobs, skymap.created_at) in published_matches[obj_id].get("skymaps", set()):
